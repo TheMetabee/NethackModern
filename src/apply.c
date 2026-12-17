@@ -1617,7 +1617,7 @@ catch_lit(struct obj *obj)
             check_unpaid(obj);
             SetVoice(shkp, 0, 80, 0);
             verbalize("That's in addition to the cost of %s %s, of course.",
-                      yname(obj),
+                      my_your_name(obj),
                       (obj->quan == 1L) ? "itself" : "themselves");
             bill_dummy_object(obj);
         }
@@ -1716,7 +1716,21 @@ light_cocktail(struct obj **optr)
     }
 
     if (obj->lamplit) {
-        You("snuff the lit potion.");
+        char quanbuf[BUFSZ];
+        /*
+         * You can't easily light multiple potions of oil
+         * in your inventory as a group because they will
+         * split off from the main group as they are lit.
+         * However, multiple potions on the floor can be
+         * lit by fire and remain in a group, which you
+         * can then pick up.
+         */
+        quanbuf[0] = '\0';
+        if (obj->quan > 1L)
+            Snprintf(quanbuf, sizeof quanbuf, "%ld ", obj->quan);
+        You("snuff the %slit potion%s.",
+            obj->quan > 1L ? quanbuf : "",
+            obj->quan > 1L ? "s" : "");
         end_burn(obj, TRUE);
         /*
          * Free & add to re-merge potion.  This will average the
@@ -2642,7 +2656,7 @@ use_grease(struct obj *obj)
         consume_obj_charge(obj, TRUE);
 
         oldglib = (int) (Glib & TIMEOUT);
-        if (otmp != &hands_obj) {
+        if (!Is_pseudoobj(otmp)) {
             You("cover %s with a thick layer of grease.", yname(otmp));
             otmp->greased = 1;
             if (obj->cursed && !nohands(gy.youmonst.data)) {

@@ -241,7 +241,6 @@ extern void fx_impact(coordxy, coordxy, boolean);
 extern void fx_wand(int, coordxy, coordxy, int, int);
 extern void fx_wand_mon(int, struct monst *);
 extern void fx_wand_self(int);
-extern void fx_mon_slept(struct monst *);
 extern void fx_teleport(coordxy, coordxy, coordxy, coordxy, boolean,
                         boolean, boolean);
 extern void fx_quaff(struct obj *, int);

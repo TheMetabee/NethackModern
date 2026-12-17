@@ -445,6 +445,14 @@ mcast_summon_mons(struct monst *mtmp)
         else
             pline("%s from nowhere!", mappear);
     }
+
+    /* prevent repeated rapid summoning of monsters; this leads to a
+       positive feedback loop because the created monsters block your
+       path to kill the caster, allowing it to summon more and more
+       repeatedly, which can rapidly get out of control */
+    if (mtmp && mtmp->mspec_used < rn2(10)) {
+        mtmp->mspec_used += 4;
+    }
 }
 
 staticfn void
@@ -658,9 +666,9 @@ mcast_insects(struct monst *mtmp)
 
     oldseen = monster_census(TRUE);
     fxmark = fx_summon_begin(); /* NetHack Modern */
-    quan = (mtmp->m_lev < 2) ? 1 : rnd((int) mtmp->m_lev / 2);
-    if (quan < 3)
-        quan = 3;
+    quan = (mtmp->m_lev < 4) ? 1 : rnd((int) mtmp->m_lev / 4);
+    if (quan < 2)
+        quan = 2;
     for (i = 0; i <= quan; i++) {
         if (!enexto(&bypos, mtmp->mux, mtmp->muy, mtmp->data)) {
             fx_summon_end(fxmark, FXS_SWARM); /* the ones made so far */

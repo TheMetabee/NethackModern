@@ -343,30 +343,6 @@ fx_hero_auras(void)
     return a;
 }
 
-/* monsters put to sleep by magic (sleep rays, spells, gas): the core
-   holds them with the same "can't move for N turns" as paralysis, so
-   the monster carries a flag saying it's really asleep (mfxslept, which
-   is saved with it) */
-void
-fx_mon_slept(struct monst *mtmp)
-{
-    if (mtmp && mtmp != &gy.youmonst)
-        mtmp->mfxslept = 1;
-}
-
-staticfn boolean
-fx_is_slept(struct monst *mtmp)
-{
-    return mtmp->mfxslept ? TRUE : FALSE;
-}
-
-/* it can move again: forget it */
-staticfn void
-fx_wake(struct monst *mtmp)
-{
-    mtmp->mfxslept = 0;
-}
-
 staticfn unsigned long
 fx_mon_auras(struct monst *mtmp)
 {
@@ -390,7 +366,7 @@ fx_mon_auras(struct monst *mtmp)
         a |= FXA_CANCELLED;
     if (!mtmp->mcansee)
         a |= FXA_BLIND;
-    if (mtmp->msleeping || (!mtmp->mcanmove && fx_is_slept(mtmp)))
+    if (mtmp->msleeping || timed_sleep(mtmp))
         a |= FXA_ASLEEP;
     else if (!mtmp->mcanmove)
         a |= FXA_HELPLESS;
@@ -541,8 +517,6 @@ fx_sync(void)
             continue;
         }
         t->alive = TRUE;
-        if (mtmp->mcanmove || DEADMONSTER(mtmp))
-            fx_wake(mtmp);
         if (!DEADMONSTER(mtmp) && t->inview && canseemon(mtmp)
             && (mtmp->mx != t->mx || mtmp->my != t->my))
             fx_step(t->mx, t->my, mtmp->mx, mtmp->my, FALSE);

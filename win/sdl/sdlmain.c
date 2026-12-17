@@ -7273,19 +7273,20 @@ sdl_update_inventory(int arg)
         sdl.inv.updating = FALSE;
     } else if (sdl_inv_w() > 0) {
         /* #perminv: scroll the panel with the keys until done */
-        int c, page;
+        int c, page, cmd;
 
         do {
             page = max(1, sdl_inv_lines() - 1);
             sdl.dirty = TRUE;
             c = sdl_wait_key();
-            if (c == '>' || c == ' ' || c == MENU_NEXT_PAGE)
+            cmd = get_menu_key_cmd((char) c);
+            if (c == '>' || c == ' ' || cmd == MENUCMD_NEXT_PAGE)
                 sdl.inv.first += page;
-            else if (c == '<' || c == MENU_PREVIOUS_PAGE)
+            else if (c == '<' || cmd == MENUCMD_PREVIOUS_PAGE)
                 sdl.inv.first -= page;
-            else if (c == '^' || c == MENU_FIRST_PAGE)
+            else if (c == '^' || cmd == MENUCMD_FIRST_PAGE)
                 sdl.inv.first = 0;
-            else if (c == '|' || c == MENU_LAST_PAGE)
+            else if (c == '|' || cmd == MENUCMD_LAST_PAGE)
                 sdl.inv.first = 10000; /* kept in range when drawn */
             sdl.inv.first = max(0, sdl.inv.first);
         } while (c != '\033' && c != '\n' && c != '\r');
