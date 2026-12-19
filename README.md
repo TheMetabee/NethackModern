@@ -386,6 +386,7 @@ Every addition has an option, under `fx_` names in the full options list
 |---|---|---|
 | `fx_damage_numbers` | on | floating damage and healing numbers |
 | `fx_healthbars` | on | health bars under creatures |
+| `fx_low_hp_pulse` | on | when HP is low: a warning sound and a slow red vignette |
 | `fx_status_text` | on | status names floating up as they land |
 | `fx_exp_text` | on | "+N XP" floaters |
 | `fx_motion` | on | lunges, shakes, death fades, smooth movement |

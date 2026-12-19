@@ -207,6 +207,10 @@ typedef void (*fx_handler_fn)(const struct fx_event *);
 #define FXA_CONFLICT   0x00080000UL /* hero: radiating Conflict; monster:
                                      * within its reach this turn */
 
+/* HP at or under this percent is low (where the HP bar turns red): the
+   warning of fx_low_hp_pulse */
+#define FX_LOW_HP_PCT 33
+
 /* glyph_info.fxhealth: 0 = no bar, else 1..100 percent of max HP */
 
 /* fx.c */

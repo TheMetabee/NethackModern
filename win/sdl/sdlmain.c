@@ -822,6 +822,7 @@ enum sdl_bar_kind {
     BAR_BORDER,    /* fx_bar_border on or off */
     BAR_INVEN,     /* the inventory panel shown or hidden */
     BAR_ACTIONS,   /* the action buttons shown or hidden */
+    BAR_LOWHP,     /* fx_low_hp_pulse: the red edges on or off */
     BAR_FONTS,     /* the Fonts window */
     BAR_CONDPOS,   /* fx_cond_pos: the next place, each click */
     BAR_CONDROW,   /* fx_cond_layout: row or column */
@@ -877,6 +878,7 @@ static const struct sdl_bar_item bar_view[] = {
     BSEP,
     { "Inventory panel", "", BAR_INVEN, NULL, 0 },
     { "Action buttons", "", BAR_ACTIONS, NULL, 0 },
+    { "Low HP warning", "", BAR_LOWHP, NULL, 0 },
     /* (labels as wide as they get; drawn as they are now) */
     { "Conditions: bottom right", "", BAR_CONDPOS, NULL, 0 },
     { "Conditions in a column", "", BAR_CONDROW, NULL, 0 },
@@ -1009,6 +1011,8 @@ sdl_bar_checked(const struct sdl_bar_item *it)
         return iflags.perm_invent && !iflags.fx_hide_inventory;
     case BAR_ACTIONS:
         return iflags.fx_action_buttons;
+    case BAR_LOWHP:
+        return iflags.fx_low_hp_pulse;
     case BAR_UPDAUTO:
         return iflags.fx_check_updates;
     default:
@@ -1278,6 +1282,10 @@ sdl_bar_do(const struct sdl_bar_item *it)
         break;
     case BAR_ACTIONS: /* (kept in nethackmodern.rc at once) */
         iflags.fx_action_buttons = !iflags.fx_action_buttons;
+        fx_options_remember();
+        break;
+    case BAR_LOWHP:
+        iflags.fx_low_hp_pulse = !iflags.fx_low_hp_pulse;
         fx_options_remember();
         break;
     case BAR_UPDNOW:
@@ -2381,13 +2389,46 @@ sdl_draw_missile(int x, int y, float px, float py, int ts)
     return TRUE;
 }
 
+/* the low-HP warning over the map view (fxview.c); FALSE when there
+   isn't one */
+static boolean
+sdl_draw_low_hp(int x, int y, int w, int h, fxv_ms now)
+{
+    static SDL_Texture *tex;
+    int alpha = fxv_low_hp_alpha(now);
+    SDL_FRect dst;
+
+    if (!alpha)
+        return FALSE;
+    if (!tex) {
+        tex = SDL_CreateTexture(sdl.ren, SDL_PIXELFORMAT_ARGB8888,
+                                SDL_TEXTUREACCESS_STATIC, FXV_MASK_N,
+                                FXV_MASK_N);
+        if (!tex)
+            return FALSE;
+        (void) SDL_UpdateTexture(tex, NULL, fxv_low_hp_mask(),
+                                 FXV_MASK_N * 4);
+        (void) SDL_SetTextureBlendMode(tex,
+                                       SDL_BLENDMODE_BLEND_PREMULTIPLIED);
+        (void) SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_LINEAR);
+    }
+    /* premultiplied: the colours fade along with the alpha */
+    (void) SDL_SetTextureColorMod(tex, (Uint8) alpha, (Uint8) alpha,
+                                  (Uint8) alpha);
+    (void) SDL_SetTextureAlphaMod(tex, (Uint8) alpha);
+    dst.x = (float) x, dst.y = (float) y;
+    dst.w = (float) w, dst.h = (float) h;
+    (void) SDL_RenderTexture(sdl.ren, tex, NULL, &dst);
+    return TRUE;
+}
+
 static void
 sdl_draw_map(void)
 {
     int top, bottom, ts, ox, oy, x, y, w, h;
     SDL_Rect clip;
     Uint64 now = SDL_GetTicks();
-    boolean flicker = FALSE, picking;
+    boolean flicker = FALSE, picking, low;
     int auras;
 
     sdl_layout(&top, &bottom, &ts, &ox, &oy);
@@ -2436,10 +2477,11 @@ sdl_draw_map(void)
     sdl_draw_particles(ox, oy, ts, (fxv_ms) now);
     sdl_draw_floaters(ox, oy, ts, (fxv_ms) now);
     picking = sdl_draw_getpos_cursor(ox, oy, ts, (fxv_ms) now);
+    low = sdl_draw_low_hp(0, top, w, bottom - top, (fxv_ms) now);
     SDL_SetRenderClipRect(sdl.ren, NULL);
-    /* lasting effects, flickering light and the picking cursor keep
-       moving by themselves */
-    sdl.animating = (auras > 0 || flicker || picking);
+    /* lasting effects, flickering light, the picking cursor and the low-HP
+       pulse keep moving by themselves */
+    sdl.animating = (auras > 0 || flicker || picking || low);
     (void) fxv_expire((fxv_ms) now);
 }
 

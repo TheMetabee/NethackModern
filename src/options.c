@@ -6026,6 +6026,7 @@ optfn_boolean(
         case opt_use_inverse:
         case opt_hilite_pile:
         case opt_fx_healthbars:
+        case opt_fx_low_hp_pulse:
         case opt_perm_invent:
         case opt_ascii_map:
         case opt_tiled_map:

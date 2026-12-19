@@ -152,6 +152,7 @@ static void fx_paint_translucent(PNHMapWindow, HDC);
 static short fx_floor_tile(PNHMapWindow, int, int);
 static void fx_paint_sprites(PNHMapWindow, HDC);
 static void fx_paint_healthbars(PNHMapWindow, HDC);
+static boolean fx_paint_low_hp(HDC, const RECT *);
 static boolean fx_own_cursor(void);
 static boolean fx_paint_getpos_cursor(PNHMapWindow, HDC);
 static int fx_spun_x = -1, fx_spun_y = -1; /* a missile was drawn turned */
@@ -1531,7 +1532,7 @@ onPaint(HWND hWnd)
            numbers don't flicker */
         RECT client;
         HDC hdc;
-        boolean flicker, picking;
+        boolean flicker, picking, low;
         int auras;
 
         GetClientRect(hWnd, &client);
@@ -1594,13 +1595,15 @@ onPaint(HWND hWnd)
         fx_paint_particles(data, hdc);
         fx_paint_overlay(data, hdc);
         picking = fx_paint_getpos_cursor(data, hdc);
-        if (!auras && !flicker && !picking)
-            fx_aura_timer(data, FALSE);
-        else if (flicker || picking)
-            fx_aura_timer(data, TRUE); /* lamp flames and the picking
-                                          cursor keep moving */
         data->map_orig.x -= shx, data->map_orig.y -= shy;
+        low = fx_paint_low_hp(hdc, &client); /* under the messages */
         fx_paint_messages(data, hdc); /* steady, even while shaking */
+        if (!auras && !flicker && !picking && !low)
+            fx_aura_timer(data, FALSE);
+        else if (flicker || picking || low)
+            fx_aura_timer(data, TRUE); /* lamp flames, the picking cursor
+                                          and the low-HP pulse keep
+                                          moving */
         BitBlt(hFrontBufferDC, ps.rcPaint.left, ps.rcPaint.top,
                ps.rcPaint.right - ps.rcPaint.left,
                ps.rcPaint.bottom - ps.rcPaint.top, hdc, ps.rcPaint.left,
@@ -2570,6 +2573,47 @@ fx_paint_overlay(PNHMapWindow data, HDC hdc)
     }
     SetBkMode(hdc, oldBk);
     SelectObject(hdc, oldFont);
+}
+
+/* the low-HP warning over the map view (fxview.c); FALSE when there
+   isn't one */
+static boolean
+fx_paint_low_hp(HDC hdc, const RECT *view)
+{
+    static HDC maskDC;
+    static HBITMAP maskBmp;
+    BLENDFUNCTION bf;
+    int alpha = fxv_low_hp_alpha(GetTickCount());
+
+    if (!alpha)
+        return FALSE;
+    if (!maskDC) {
+        BITMAPINFO bi;
+        void *bits = 0;
+
+        ZeroMemory(&bi, sizeof bi);
+        bi.bmiHeader.biSize = sizeof bi.bmiHeader;
+        bi.bmiHeader.biWidth = FXV_MASK_N;
+        bi.bmiHeader.biHeight = -FXV_MASK_N; /* top row first */
+        bi.bmiHeader.biPlanes = 1;
+        bi.bmiHeader.biBitCount = 32;
+        bi.bmiHeader.biCompression = BI_RGB;
+        maskBmp = CreateDIBSection(hdc, &bi, DIB_RGB_COLORS, &bits, NULL, 0);
+        if (!maskBmp)
+            return FALSE;
+        (void) memcpy(bits, fxv_low_hp_mask(),
+                      FXV_MASK_N * FXV_MASK_N * 4);
+        maskDC = CreateCompatibleDC(hdc);
+        SelectObject(maskDC, maskBmp);
+    }
+    bf.BlendOp = AC_SRC_OVER;
+    bf.BlendFlags = 0;
+    bf.SourceConstantAlpha = (BYTE) alpha;
+    bf.AlphaFormat = AC_SRC_ALPHA;
+    (void) GdiAlphaBlend(hdc, view->left, view->top, view->right - view->left,
+                         view->bottom - view->top, maskDC, 0, 0, FXV_MASK_N,
+                         FXV_MASK_N, bf);
+    return TRUE;
 }
 
 /* thin bars along the bottom of hurt creatures' squares, on the composed

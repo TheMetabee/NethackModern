@@ -1511,6 +1511,7 @@ nh_compose_unicode_screenshot(void)
 #define TB_MISSILES 12 /* missiles point where they fly, or not */
 #define TB_UPDNOW 13   /* look for a newer NetHack Modern now */
 #define TB_UPDAUTO 14  /* fx_check_updates: look on the title screen */
+#define TB_LOWHP 15    /* fx_low_hp_pulse: red edges when low on HP */
 
 extern void ma_apply_volumes(void);  /* masound.c */
 extern void ma_volume_preview(void);
@@ -1570,6 +1571,7 @@ static const struct tb_item tb_view[] = {
     { "Tiles: built-in", "", TB_TILES, NULL, 0 },
     { "Tiles: from file...", "", TB_TILES, NULL, 1 },
     { "Projectiles point where they fly", "", TB_MISSILES, NULL, 0 },
+    { "Low HP warning", "", TB_LOWHP, NULL, 0 },
     TBSEP,
     TBC("Tiles", "", IDM_MAP_TILES),
     TBC("ASCII", "", IDM_MAP_ASCII12X16),
@@ -1854,6 +1856,14 @@ tb_run(const struct tb_item *it)
                                                     : "!fx_turn_missiles");
         SetTimer(tb_hwnd, 1, 1800, NULL);
         InvalidateRect(tb_hwnd, NULL, FALSE);
+        break;
+    case TB_LOWHP: /* (kept by fx_options_remember below) */
+        iflags.fx_low_hp_pulse = !iflags.fx_low_hp_pulse;
+        Sprintf(tb_toast, "Low HP warning %s",
+                iflags.fx_low_hp_pulse ? "on" : "off");
+        SetTimer(tb_hwnd, 1, 1800, NULL);
+        InvalidateRect(tb_hwnd, NULL, FALSE);
+        InvalidateRect(mswin_hwnd_from_winid(WIN_MAP), NULL, FALSE);
         break;
     case TB_UPDNOW:
         fxv_update_check_now(); /* (fxview.c) */
@@ -2207,6 +2217,8 @@ tb_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
                           ? (iflags.fx_turn_missiles ? "on" : "off")
                       : (it->kind == TB_UPDAUTO)
                           ? (iflags.fx_check_updates ? "on" : "off")
+                      : (it->kind == TB_LOWHP)
+                          ? (iflags.fx_low_hp_pulse ? "on" : "off")
                           : it->hint,
                       -1, &r,
                       DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);

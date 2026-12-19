@@ -196,6 +196,15 @@ boolean fxv_missile_turn(const struct fxv_missile *, int dx, int dy,
 boolean fxv_health_bar(int pct, int x, int y, int tw, int th, int bar[4],
                        int fill[4], fxv_color *);
 
+/* the low-HP warning (fx_low_hp_pulse): a red vignette over the map view,
+   clear in the middle, deepening towards the corners and slowly pulsing.
+   fxv_low_hp_alpha() is how strong it is now, 0 if not to be shown.
+   fxv_low_hp_mask() is its picture, FXV_MASK_N pixels square, as
+   premultiplied 0xAARRGGBB; stretch it over the view at that alpha */
+#define FXV_MASK_N 512
+int fxv_low_hp_alpha(fxv_ms now);
+const uint32_t *fxv_low_hp_mask(void);
+
 /* the status panel's game logic (the drawing is each front end's) */
 struct fxv_chip {
     const char *name;

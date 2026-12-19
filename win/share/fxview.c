@@ -3066,6 +3066,53 @@ fxv_health_bar(int pct, int x, int y, int tw, int th, int bar[4],
     return TRUE;
 }
 
+/* ---- the low-HP warning ------------------------------------------- */
+
+#define FXV_PULSE_MS 1800L /* one slow beat */
+
+int
+fxv_low_hp_alpha(fxv_ms now)
+{
+    int hp = Upolyd ? u.mh : u.uhp, max = Upolyd ? u.mhmax : u.uhpmax;
+    double beat;
+
+    if (!iflags.fx_low_hp_pulse || !program_state.in_moveloop
+        || program_state.gameover || hp <= 0 || max <= 0
+        || (long) hp * 100 > (long) max * FX_LOW_HP_PCT)
+        return 0;
+    beat = 0.5 - 0.5 * cos((double) (now % FXV_PULSE_MS) / FXV_PULSE_MS
+                           * 2 * 3.14159265358979);
+    return 80 + (int) (80 * beat);
+}
+
+const uint32_t *
+fxv_low_hp_mask(void)
+{
+    static uint32_t *mask;
+    int x, y;
+
+    if (mask)
+        return mask;
+    mask = (uint32_t *) alloc(FXV_MASK_N * FXV_MASK_N * sizeof *mask);
+    for (y = 0; y < FXV_MASK_N; y++)
+        for (x = 0; x < FXV_MASK_N; x++) {
+            /* distance from the middle, 1 at the middle of each side
+               (so an ellipse the shape of the view), 1.41 in the
+               corners */
+            double dx = (x + 0.5) * 2 / FXV_MASK_N - 1,
+                   dy = (y + 0.5) * 2 / FXV_MASK_N - 1,
+                   t = (sqrt(dx * dx + dy * dy) - 0.55) / 0.75;
+            uint32_t a;
+
+            t = (t < 0) ? 0 : (t > 1) ? 1 : t;
+            a = (uint32_t) (255 * t * sqrt(t));
+            mask[y * FXV_MASK_N + x] = (a << 24) | ((160 * a / 255) << 16)
+                                       | ((16 * a / 255) << 8)
+                                       | (12 * a / 255);
+        }
+    return mask;
+}
+
 /* ---- the status panel's game logic -------------------------------- */
 
 extern const char *const hu_stat[];  /* eat.c */

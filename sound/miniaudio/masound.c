@@ -1982,6 +1982,21 @@ ma_fx_event(const struct fx_event *ev)
                          (ev->flags & FXF_HERO_TARGET) ? 1.0f : vol, pan);
         break;
     case FXE_DAMAGE:
+        /* a warning as the hero's HP drops into the red (not again for
+           each blow after that); HP hovering there doesn't repeat it */
+        if ((ev->flags & FXF_HERO_TARGET) && iflags.fx_low_hp_pulse
+            && ev->hp > 0 && (long) ev->hp * 100
+                                 <= (long) ev->hpmax * FX_LOW_HP_PCT
+            && (long) (ev->hp + ev->amount) * 100
+                   > (long) ev->hpmax * FX_LOW_HP_PCT) {
+            static ma_ms last_warn = 0;
+            ma_ms now = ma_ticks();
+
+            if (!last_warn || now - last_warn > 5000) {
+                last_warn = now;
+                ma_play_named("low_hp", 0.8f, 1.0f, 0.0f);
+            }
+        }
         /* rays, spells and explosions have no attack event; give the
            kinds we have samples for their own sound */
         if (ev->adtyp == AD_FIRE)

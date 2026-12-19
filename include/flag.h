@@ -301,6 +301,7 @@ struct instance_flags {
     boolean showdamage;    /* extra message reporting damage hero has taken */
     boolean fx_damage_numbers; /* NetHack Modern: floating numbers on map */
     boolean fx_healthbars;     /* NetHack Modern: health bars on map */
+    boolean fx_low_hp_pulse;   /* NetHack Modern: red edges when low on HP */
     boolean fx_status_text;    /* NetHack Modern: floating status names */
     boolean fx_motion;         /* NetHack Modern: lunge/shake animation */
     boolean fx_exp_text;       /* NetHack Modern: "+N XP" floaters */

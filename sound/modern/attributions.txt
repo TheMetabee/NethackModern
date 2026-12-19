@@ -389,6 +389,10 @@ Prayer, secret doors and door kicks, built from the packs above:
                             a light echo (replaces the Chisper chimes, which
                             were too much of a fanfare)
 
+Low HP warning: synthesized for this project with ffmpeg (one sharp,
+urgent note), released under the same terms as NetHack.
+  low_hp_1.ogg
+
 Door kick crashes (rebuilt for a real crash):
   se_kick_door_it_crashes_open_1..3.ogg <- Kenney Impact impactWood_heavy (kick; door hitting the wall) + medieval shield-break-1.wav (the frame cracking) + impactMetal_light (hinge) + impactWood_light x5 (falling splinters), mixed and limited
   se_kick_door_it_shatters_1..3.ogg <- Kenney Impact impactWood_heavy + medieval shield-break-1.wav x2 (pitched) + impactPlank_medium + impactWood_light x10 (debris), mixed and limited

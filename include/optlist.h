@@ -381,6 +381,9 @@ static int optfn_##a(int, int, boolean, char *, char *);
     NHOPTB(fx_healthbars, Advanced, 0, opt_out, set_in_game,
            On, Yes, No, No, NoAlias, &iflags.fx_healthbars, Term_False,
            "show health bars under hurt creatures on the map")
+    NHOPTB(fx_low_hp_pulse, Advanced, 0, opt_out, set_in_game,
+           On, Yes, No, No, NoAlias, &iflags.fx_low_hp_pulse, Term_False,
+           "warn when your HP is low: a sound, and red map edges")
     NHOPTB(fx_motion, Advanced, 0, opt_out, set_in_game,
            On, Yes, No, No, NoAlias, &iflags.fx_motion, Term_False,
            "sprites lunge and shake in combat")
