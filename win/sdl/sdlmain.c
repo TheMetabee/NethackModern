@@ -2148,6 +2148,29 @@ sdl_draw_lighting(int ox, int oy, int ts, fxv_ms now, boolean *flicker)
     (void) SDL_RenderTexture(sdl.ren, sdl.light, &src, &dst);
 }
 
+/* hurt creatures' health bars (shared shape, fxview.c): a pass of their
+   own, so that redrawing a square (see-through or animating) can't paint
+   over them */
+static void
+sdl_draw_healthbars(int ox, int oy, int ts)
+{
+    int x, y, bar[4], fill[4];
+    fxv_color c;
+
+    for (x = 1; x < COLNO; x++)
+        for (y = 0; y < ROWNO; y++) {
+            if (!glyph_is_monster(sdl.map[x][y].glyph)
+                || !fxv_health_bar(sdl.map[x][y].fxhealth, ox + x * ts,
+                                   oy + y * ts, ts, ts, bar, fill, &c))
+                continue;
+            sdl_fill(bar[0], bar[1], bar[2] - bar[0], bar[3] - bar[1], 0, 0,
+                     0, 255);
+            sdl_fill(fill[0], fill[1], fill[2] - fill[0], fill[3] - fill[1],
+                     (Uint8) FXV_R(c), (Uint8) FXV_G(c), (Uint8) FXV_B(c),
+                     255);
+        }
+}
+
 /* the gold corner marks round the hero's square, moving with the hero */
 static void
 sdl_draw_hero_frame(int ox, int oy, int ts, fxv_ms now)
@@ -2399,20 +2422,6 @@ sdl_draw_map(void)
             } else if (fg->glyph != NO_GLYPH) {
                 sdl_tile_solid(fg->gm.tileidx, px, py, (float) ts);
             }
-            {
-                /* a hurt creature's health bar (shared shape, fxview.c) */
-                int bar[4], fill[4];
-                fxv_color c;
-
-                if (fxv_health_bar(fg->fxhealth, (int) px, (int) py, ts, ts,
-                                   bar, fill, &c)) {
-                    sdl_fill(bar[0], bar[1], bar[2] - bar[0],
-                             bar[3] - bar[1], 0, 0, 0, 255);
-                    sdl_fill(fill[0], fill[1], fill[2] - fill[0],
-                             fill[3] - fill[1], (Uint8) FXV_R(c),
-                             (Uint8) FXV_G(c), (Uint8) FXV_B(c), 255);
-                }
-            }
         }
     /* where the level is, for the messages' shade */
     sdl.maprect.x = ox + ts, sdl.maprect.y = oy;
@@ -2422,6 +2431,7 @@ sdl_draw_map(void)
     sdl_draw_sprites(ox, oy, ts, (fxv_ms) now);
     sdl_draw_lighting(ox, oy, ts, (fxv_ms) now, &flicker);
     sdl_draw_hero_frame(ox, oy, ts, (fxv_ms) now);
+    sdl_draw_healthbars(ox, oy, ts);
     auras = sdl_draw_auras(ox, oy, ts, (fxv_ms) now);
     sdl_draw_particles(ox, oy, ts, (fxv_ms) now);
     sdl_draw_floaters(ox, oy, ts, (fxv_ms) now);

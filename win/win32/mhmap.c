@@ -151,7 +151,7 @@ static void fx_paint_overlay(PNHMapWindow data, HDC hdc);
 static void fx_paint_translucent(PNHMapWindow, HDC);
 static short fx_floor_tile(PNHMapWindow, int, int);
 static void fx_paint_sprites(PNHMapWindow, HDC);
-static void fx_paint_healthbar(PNHMapWindow data, int i, int j, RECT *rect);
+static void fx_paint_healthbars(PNHMapWindow, HDC);
 static boolean fx_own_cursor(void);
 static boolean fx_paint_getpos_cursor(PNHMapWindow, HDC);
 static int fx_spun_x = -1, fx_spun_y = -1; /* a missile was drawn turned */
@@ -1316,7 +1316,6 @@ paintTile(PNHMapWindow data, int i, int j, RECT * rect)
             DeleteDC(hdcPileMark);
         }
 #endif
-        fx_paint_healthbar(data, i, j, rect);
     }       /* glyph != NO_GLYPH */
 
     if (i == data->xCur && j == data->yCur &&
@@ -1420,7 +1419,6 @@ paintGlyph(PNHMapWindow data, int i, int j, RECT * rect)
         }
 
         SetTextColor(data->backBufferDC, OldFg);
-        fx_paint_healthbar(data, i, j, rect);
     }
 
     if (i == data->xCur && j == data->yCur &&
@@ -1591,6 +1589,7 @@ onPaint(HWND hWnd)
         fx_paint_sprites(data, hdc);
         flicker = fx_paint_lighting(data, hdc);
         fx_paint_hero_frame(data, hdc);
+        fx_paint_healthbars(data, hdc);
         auras = fx_paint_auras(data, hdc);
         fx_paint_particles(data, hdc);
         fx_paint_overlay(data, hdc);
@@ -2573,26 +2572,34 @@ fx_paint_overlay(PNHMapWindow data, HDC hdc)
     SelectObject(hdc, oldFont);
 }
 
-/* thin bar along the bottom of a hurt creature's square (back buffer) */
+/* thin bars along the bottom of hurt creatures' squares, on the composed
+   image after the see-through and animating creatures, whose squares are
+   redrawn whole and would paint over them */
 static void
-fx_paint_healthbar(PNHMapWindow data, int i, int j, RECT *rect)
+fx_paint_healthbars(PNHMapWindow data, HDC hdc)
 {
-    int bar[4], fill[4];
+    int x, y, ox, oy, tw, th, bar[4], fill[4];
     fxv_color c;
     RECT r;
     HBRUSH br;
 
-    /* its shape and colours are shared (fxview.c) */
-    if (!fxv_health_bar(data->map[i][j].fxhealth, rect->left, rect->top,
-                        rect->right - rect->left, data->yBackTile, bar, fill,
-                        &c))
-        return;
-    SetRect(&r, bar[0], bar[1], bar[2], bar[3]);
-    FillRect(data->backBufferDC, &r, (HBRUSH) GetStockObject(BLACK_BRUSH));
-    SetRect(&r, fill[0], fill[1], fill[2], fill[3]);
-    br = CreateSolidBrush(c);
-    FillRect(data->backBufferDC, &r, br);
-    DeleteObject(br);
+    ox = data->map_orig.x - data->xPos * data->xFrontTile;
+    oy = data->map_orig.y - data->yPos * data->yFrontTile;
+    tw = data->xFrontTile, th = data->yFrontTile;
+    for (x = 1; x < COLNO; x++)
+        for (y = 0; y < ROWNO; y++) {
+            /* its shape and colours are shared (fxview.c) */
+            if (!glyph_is_monster(data->map[x][y].glyph)
+                || !fxv_health_bar(data->map[x][y].fxhealth, ox + x * tw,
+                                   oy + y * th, tw, th, bar, fill, &c))
+                continue;
+            SetRect(&r, bar[0], bar[1], bar[2], bar[3]);
+            FillRect(hdc, &r, (HBRUSH) GetStockObject(BLACK_BRUSH));
+            SetRect(&r, fill[0], fill[1], fill[2], fill[3]);
+            br = CreateSolidBrush(c);
+            FillRect(hdc, &r, br);
+            DeleteObject(br);
+        }
 }
 
 /* on WM_VSCROLL */
