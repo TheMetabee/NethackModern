@@ -990,6 +990,20 @@ more_prompt_check(HWND hWnd)
             <= 0); /* TRUE if lines_not_seen take more that window height */
 }
 
+/* NetHack Modern: the player answered with a key or click, so what's up
+   has been read; without this, moving the far look cursor piled up its
+   descriptions into a --More-- */
+void
+mswin_msg_seen(void)
+{
+    HWND hWnd = mswin_hwnd_from_winid(WIN_MESSAGE);
+    PNHMessageWindow data;
+
+    if (hWnd
+        && (data = (PNHMessageWindow) GetWindowLongPtr(hWnd, GWLP_USERDATA)))
+        data->lines_not_seen = 0;
+}
+
 /* NetHack Modern: the message lines for the map overlay.  back = 0 is
    the bottom line shown (the newest, unless Ctrl+P scrolled back).
    Returns FALSE past the oldest. */

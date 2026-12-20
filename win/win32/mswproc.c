@@ -1640,6 +1640,7 @@ mswin_nhgetch(void)
         mswin_main_loop();
 
     mswin_map_fx_snap(); /* NetHack Modern: a key ends animations */
+    mswin_msg_seen();
     key = event->ei.kbd.ch;
     return (key);
 }
@@ -1672,6 +1673,7 @@ mswin_nh_poskey(coordxy *x, coordxy *y, int *mod)
         mswin_main_loop();
 
     mswin_map_fx_snap(); /* NetHack Modern: input ends animations */
+    mswin_msg_seen();
     if (event->type == NHEVENT_MOUSE) {
         if (iflags.wc_mouse_support) {
             *mod = event->ei.ms.mod;
