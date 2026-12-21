@@ -1128,6 +1128,7 @@ static FILE *dumplog_file;
 
 #ifdef DUMPLOG
 static time_t dumplog_now;
+static char dumplog_fname[BUFSZ]; /* full name of the log being written */
 
 char *
 dump_fmtstr(
@@ -1255,6 +1256,8 @@ dump_open_log(time_t now)
     char *fname;
 
     dumplog_now = now;
+    if (!iflags.dumplog) /* player turned the 'dumplog' option off */
+        return;
 #ifdef SYSCF
     if (!sysopt.dumplogfile)
         return;
@@ -1262,12 +1265,32 @@ dump_open_log(time_t now)
 #else
     fname = dump_fmtstr(DUMPLOG_FILE, buf, TRUE);
 #endif
+    /* a relative name goes in the game's data folder rather than
+       wherever the current directory happens to be */
+    if (fname[0] != '/' && fname[0] != '\\'
+        && !(fname[0] && fname[1] == ':'))
+        fname = (char *) fqname(fname, HACKPREFIX, 0);
     dumplog_file = fopen(fname, "w");
+    if (dumplog_file)
+        Strcpy(dumplog_fname, fname);
+    else
+        dumplog_fname[0] = '\0';
     dumplog_windowprocs_backup = windowprocs;
 
 #else /*!DUMPLOG*/
     nhUse(now);
 #endif /*?DUMPLOG*/
+}
+
+/* name of the dump log file for this game, or Null if none is being kept */
+const char *
+dump_log_name(void)
+{
+#ifdef DUMPLOG
+    if (dumplog_file && dumplog_fname[0])
+        return dumplog_fname;
+#endif
+    return (const char *) 0;
 }
 
 void

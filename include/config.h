@@ -672,7 +672,8 @@ typedef unsigned char uchar;
 #undef LIVELOG
 #endif /* NO_CHRONICLE */
 
-/* #define DUMPLOG */  /* End-of-game dump logs */
+#define DUMPLOG  /* End-of-game dump logs; player can turn off with the
+                  * 'dumplog' option, file name set by DUMPLOGFILE in sysconf */
 
 #define USE_ISAAC64 /* Use cross-platform, bundled RNG */
 

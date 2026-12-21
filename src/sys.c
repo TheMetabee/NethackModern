@@ -52,7 +52,9 @@ sys_early_init(void)
     }
 
 #ifdef DUMPLOG
-    sysopt.dumplogfile = (char *) 0;
+    /* on by default; sysconf's DUMPLOGFILE overrides the name.  A relative
+       name is placed in the HACKDIR folder when the log is opened. */
+    sysopt.dumplogfile = dupstr("dumplog-%n-%d.txt");
 #endif
     sysopt.shellers = (char *) 0;
     sysopt.explorers = (char *) 0;

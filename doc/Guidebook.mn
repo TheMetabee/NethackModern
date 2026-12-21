@@ -4044,6 +4044,12 @@ picked up, even if
 is also on and they are in
 .op pickup_types
 or match a positive autopickup exception (default on).  Persistent.
+.lp dumplog
+Save a text dump log of the finished game (map, inventory, attributes,
+conducts and recent messages) (default on).
+The file name comes from DUMPLOGFILE in the sysconf file;
+a relative name is placed in the game's data folder.
+Persistent.
 .lp disclose
 Controls what information the program reveals when the game ends.
 Value is a space separated list of prompting/category pairs

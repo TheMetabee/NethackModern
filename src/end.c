@@ -1554,8 +1554,16 @@ really_done(int how)
             u.ulevel, u.uhpmax, plur(u.uhpmax), ends[how]);
     dump_forward_putstr(endwin, 0, pbuf, done_stopprint);
     dump_forward_putstr(endwin, 0, "", done_stopprint);
-    if (!done_stopprint)
+    if (!done_stopprint) {
+        /* tell the player where the dump log went (not written to the
+           log itself) */
+        if (dump_log_name()) {
+            Sprintf(pbuf, "A dump log of this game was saved to %s",
+                    dump_log_name());
+            putstr(endwin, 0, pbuf);
+        }
         display_nhwindow(endwin, TRUE);
+    }
     if (endwin != WIN_ERR)
         destroy_nhwindow(endwin);
 

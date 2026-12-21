@@ -3872,6 +3872,7 @@ extern char *dump_fmtstr(const char *, char *, boolean) NONNULLPTRS;
 #endif
 extern void dump_open_log(time_t);
 extern void dump_close_log(void);
+extern const char *dump_log_name(void);
 extern void dump_redirect(boolean);
 extern void dump_forward_putstr(winid, int, const char*, int) NONNULLARG3;
 extern int has_color(int);

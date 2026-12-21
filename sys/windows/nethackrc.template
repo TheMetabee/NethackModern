@@ -55,6 +55,11 @@ OPTIONS=!autopickup
 # Set the default boulder symbol to '0'
 OPTIONS=boulder:0
 
+# Save a text dump log of each finished game (on by default).  The file goes
+# in the game's data folder; use DUMPLOGFILE in sysconf to change its name.
+# Uncomment the next line to turn dump logs off.
+#OPTIONS=!dumplog
+
 # Disable the prompt for a tutorial
 #OPTIONS=!tutorial
 
