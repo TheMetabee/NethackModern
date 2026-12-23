@@ -2,7 +2,7 @@
 
 <img width="3227" height="1825" alt="image" src="https://github.com/user-attachments/assets/13bf635f-0137-4cbe-af8b-fea718783347" />
 
-![The new interface: a menu bar across the top, a tiled dungeon level, messages above a status bar with HP and Pw bars, attributes and equipment slots, and Pick up, Loot, Search and Rest buttons](docs/modern/media/interface.webp)
+![The new interface: a menu bar across the top, a tiled dungeon level beside an inventory panel with item icons, messages above a status bar with HP and Pw bars, attributes and equipment slots, and Pick up, Loot, Search and Rest buttons](docs/modern/media/interface.webp)
 
 NetHack Modern is a fork of **NetHack 5.0** that changes how the game
 looks and sounds, on Windows and Linux. It adds a dark interface,
