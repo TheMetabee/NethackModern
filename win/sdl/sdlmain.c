@@ -3029,6 +3029,9 @@ sdl_draw_status(void)
 {
     static const char *const statnm[6] = { "St", "Dx", "Co", "In", "Wi",
                                            "Ch" };
+    /* the order they are shown in; the game's own (attrib.h) differs */
+    static const int statattr[6] = { A_STR, A_DEX, A_CON,
+                                     A_INT, A_WIS, A_CHA };
     const SDL_Color text = sdl_col(FXV_RGB(222, 226, 233)),
                     dim = sdl_col(FXV_RGB(138, 146, 160));
     int w, h, x = 12, y1, y2, rowh = sdl_rowh(), i, sw, top;
@@ -3150,10 +3153,11 @@ sdl_draw_status(void)
     for (i = 0; i < 6; i++) {
         int sx = x + (i % 3 == 0 ? 0 : i % 3 == 1 ? col0 + sgap
                                        : col0 + col1 + 2 * sgap),
-            sy = (i < 3) ? y1 : y2, v = ACURR(i);
+            sy = (i < 3) ? y1 : y2,
+            a = statattr[i], v = ACURR(a);
 
         (void) sdl_text(sx, sy, statnm[i], dim);
-        if (i == A_STR && v > 18) {
+        if (a == A_STR && v > 18) {
             if (v > STR18(100))
                 Snprintf(buf, sizeof buf, "%d", v - 100);
             else if (v < STR18(100))
@@ -3164,11 +3168,11 @@ sdl_draw_status(void)
             Snprintf(buf, sizeof buf, "%d", v);
         }
         (void) sdl_text(sx + sw, sy, buf, text);
-        if (arrow[i])
+        if (arrow[a])
             sdl_arrow((float) (sx + sw + sdl_text_w(buf) + 5 + sdl.cw / 2),
                       (float) (sy + sdl.lh / 2), (float) sdl.cw * 0.8f,
-                      arrow[i] > 0,
-                      arrow[i] > 0 ? FXV_RGB(104, 210, 98)
+                      arrow[a] > 0,
+                      arrow[a] > 0 ? FXV_RGB(104, 210, 98)
                                    : FXV_RGB(235, 84, 76));
     }
     x += statw + 10;

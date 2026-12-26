@@ -634,6 +634,9 @@ static void
 th_paint_status(PNHStatusWindow data, HDC hdc, int width, int height)
 {
     static const char *const statnm[6] = { "St", "Dx", "Co", "In", "Wi", "Ch" };
+    /* the order they are shown in; the game's own (attrib.h) differs */
+    static const int statattr[6] = { A_STR, A_DEX, A_CON,
+                                     A_INT, A_WIS, A_CHA };
     cached_font *fn = mswin_get_font(NHW_STATUS, ATR_NONE, hdc, FALSE);
     cached_font *fb = mswin_get_font(NHW_STATUS, ATR_BOLD, hdc, FALSE);
     TEXTMETRIC tm;
@@ -689,10 +692,10 @@ th_paint_status(PNHStatusWindow data, HDC hdc, int width, int height)
     fxv_stat_arrows(arrow);
     for (i = 0; i < 6; i++) {
         int sx = x + (i % 3) * colw, sy = (i < 3) ? y1 : y2;
-        int v = ACURR(i);
+        int a = statattr[i], v = ACURR(a);
 
         th_text(hdc, sx, sy, statnm[i], TH_TEXT_DIM);
-        if (i == A_STR && v > 18) {
+        if (a == A_STR && v > 18) {
             if (v > STR18(100))
                 Sprintf(buf, "%d", v - 100);
             else if (v < STR18(100))
@@ -703,7 +706,7 @@ th_paint_status(PNHStatusWindow data, HDC hdc, int width, int height)
             Sprintf(buf, "%d", v);
         }
         th_text(hdc, sx + th_width(hdc, "Wi "), sy, buf, TH_TEXT);
-        if (arrow[i]) {
+        if (arrow[a]) {
             /* a small triangle after the value */
             POINT tri[3];
             int ax = sx + th_width(hdc, "Wi ") + th_width(hdc, buf) + 5;
@@ -711,12 +714,12 @@ th_paint_status(PNHStatusWindow data, HDC hdc, int width, int height)
             /* centred on the digits, not the whole line */
             int ay = sy + tm.tmInternalLeading
                      + (tm.tmAscent - tm.tmInternalLeading) / 2;
-            HBRUSH br = CreateSolidBrush(arrow[i] > 0 ? RGB(104, 210, 98)
+            HBRUSH br = CreateSolidBrush(arrow[a] > 0 ? RGB(104, 210, 98)
                                                     : RGB(235, 84, 76));
             HGDIOBJ ob = SelectObject(hdc, br),
                     op = SelectObject(hdc, GetStockObject(NULL_PEN));
 
-            if (arrow[i] > 0) {
+            if (arrow[a] > 0) {
                 tri[0].x = ax, tri[0].y = ay + as / 2;
                 tri[1].x = ax + as, tri[1].y = ay + as / 2;
                 tri[2].x = ax + as / 2, tri[2].y = ay - as / 2;
